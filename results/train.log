@@ -1,0 +1,53 @@
+device mps | params 293,003 | train 22530 | val 4110
+epoch  1/40  train loss 3.3236 acc 0.1407 | val loss 2.9412 acc 0.2268 | 18.3s  * best
+epoch  2/40  train loss 2.7715 acc 0.2631 | val loss 2.4946 acc 0.3127 | 13.8s  * best
+epoch  3/40  train loss 2.2754 acc 0.3893 | val loss 1.9666 acc 0.4552 | 13.7s  * best
+epoch  4/40  train loss 1.8111 acc 0.5348 | val loss 1.5118 acc 0.6217 | 13.9s  * best
+epoch  5/40  train loss 1.3589 acc 0.7073 | val loss 1.1977 acc 0.7555 | 14.0s  * best
+epoch  6/40  train loss 1.0642 acc 0.8149 | val loss 0.9086 acc 0.8513 | 14.2s  * best
+epoch  7/40  train loss 0.8411 acc 0.8948 | val loss 0.8875 acc 0.8978 | 14.2s  * best
+epoch  8/40  train loss 0.7768 acc 0.9221 | val loss 0.9615 acc 0.8462 | 14.9s
+epoch  9/40  train loss 0.7231 acc 0.9383 | val loss 0.5853 acc 0.9820 | 14.4s  * best
+epoch 10/40  train loss 0.6085 acc 0.9750 | val loss 0.7583 acc 0.9085 | 15.2s
+epoch 11/40  train loss 0.6464 acc 0.9615 | val loss 0.5874 acc 0.9676 | 14.6s
+epoch 12/40  train loss 0.5732 acc 0.9827 | val loss 0.8264 acc 0.9088 | 14.2s
+epoch 13/40  train loss 0.6181 acc 0.9698 | val loss 1.1214 acc 0.8195 | 14.0s
+epoch 14/40  train loss 0.6095 acc 0.9711 | val loss 0.5522 acc 0.9786 | 14.3s  * best
+epoch 15/40  train loss 0.6113 acc 0.9724 | val loss 0.6382 acc 0.9591 | 14.3s
+epoch 16/40  train loss 0.5689 acc 0.9806 | val loss 0.7530 acc 0.9182 | 14.3s
+epoch 17/40  train loss 0.5568 acc 0.9850 | val loss 0.5478 acc 0.9808 | 14.3s  * best
+epoch 18/40  train loss 0.5384 acc 0.9885 | val loss 0.6675 acc 0.9350 | 14.9s
+epoch 19/40  train loss 0.5327 acc 0.9883 | val loss 0.4758 acc 0.9966 | 14.2s  * best
+epoch 20/40  train loss 0.5023 acc 0.9943 | val loss 0.4625 acc 0.9954 | 14.7s  * best
+epoch 21/40  train loss 0.4980 acc 0.9950 | val loss 0.5025 acc 0.9856 | 15.1s
+epoch 22/40  train loss 0.5011 acc 0.9933 | val loss 0.4714 acc 0.9944 | 15.1s
+epoch 23/40  train loss 0.4912 acc 0.9953 | val loss 0.4715 acc 0.9910 | 14.8s
+epoch 24/40  train loss 0.4973 acc 0.9943 | val loss 0.4722 acc 0.9968 | 14.3s
+epoch 25/40  train loss 0.4897 acc 0.9954 | val loss 0.4578 acc 0.9966 | 14.0s  * best
+epoch 26/40  train loss 0.4864 acc 0.9955 | val loss 0.4575 acc 0.9954 | 14.3s  * best
+epoch 27/40  train loss 0.4777 acc 0.9965 | val loss 0.4584 acc 0.9964 | 14.1s
+epoch 28/40  train loss 0.4663 acc 0.9978 | val loss 0.4412 acc 0.9968 | 14.7s  * best
+epoch 29/40  train loss 0.4646 acc 0.9982 | val loss 0.4428 acc 0.9968 | 14.2s
+epoch 30/40  train loss 0.4598 acc 0.9982 | val loss 0.4395 acc 0.9981 | 14.2s  * best
+epoch 31/40  train loss 0.4570 acc 0.9983 | val loss 0.4423 acc 0.9961 | 14.5s
+epoch 32/40  train loss 0.4586 acc 0.9984 | val loss 0.4359 acc 0.9985 | 14.1s  * best
+epoch 33/40  train loss 0.4572 acc 0.9981 | val loss 0.4382 acc 0.9978 | 14.8s
+epoch 34/40  train loss 0.4568 acc 0.9988 | val loss 0.4338 acc 0.9966 | 14.5s  * best
+epoch 35/40  train loss 0.4600 acc 0.9973 | val loss 0.4383 acc 0.9966 | 14.6s
+epoch 36/40  train loss 0.4509 acc 0.9988 | val loss 0.4277 acc 0.9973 | 14.4s  * best
+epoch 37/40  train loss 0.4508 acc 0.9989 | val loss 0.4413 acc 0.9971 | 14.4s
+epoch 38/40  train loss 0.4511 acc 0.9988 | val loss 0.4328 acc 0.9971 | 15.2s
+epoch 39/40  train loss 0.4498 acc 0.9986 | val loss 0.4372 acc 0.9985 | 15.1s
+epoch 40/40  train loss 0.4501 acc 0.9987 | val loss 0.4329 acc 0.9981 | 15.0s
+{
+  "epochs_run": 40,
+  "epochs_max": 40,
+  "best_epoch": 36,
+  "best_val_loss": 0.42772,
+  "best_val_acc": 0.99732,
+  "train_minutes": 9.7,
+  "device": "mps",
+  "params": 293003,
+  "batch": 128,
+  "lr": 0.003
+}

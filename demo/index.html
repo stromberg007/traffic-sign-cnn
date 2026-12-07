@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traffic sign classifier: live demo</title>
+<style>
+  :root { --ink:#14130F; --paper:#FBF8F1; --chalk:#F3EEE2; --riso:#FF5B2E; --pitch:#0F3D2E; --sky:#A9C8FF; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, sans-serif; color:var(--ink); background:var(--chalk); }
+  .banner { background:var(--ink); color:var(--chalk); text-align:center; font-size:13px; padding:8px 14px; }
+  main { max-width:1040px; margin:0 auto; padding:24px 20px 40px; display:grid; gap:20px; grid-template-columns: 1fr 340px; }
+  h1 { margin:0 0 4px; font-size:28px; letter-spacing:-.01em; }
+  .sub { margin:0; color:#4A463D; }
+  header { grid-column:1 / -1; }
+  .panel { background:var(--paper); border:3px solid var(--ink); border-radius:14px; box-shadow:5px 5px 0 var(--ink); padding:16px; }
+  .panel h2 { margin:0 0 10px; font-size:16px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(56px, 1fr)); gap:8px; }
+  .grid button { padding:0; border:2px solid var(--ink); border-radius:8px; background:#fff; cursor:pointer; aspect-ratio:1; overflow:hidden; }
+  .grid button[aria-pressed="true"] { outline:3px solid var(--riso); outline-offset:2px; }
+  .grid img { width:100%; height:100%; display:block; image-rendering:pixelated; }
+  .upload { display:inline-block; margin-top:12px; padding:8px 14px; border:2px solid var(--ink); border-radius:999px; background:var(--sky); font-weight:600; cursor:pointer; }
+  .upload input { position:absolute; opacity:0; width:1px; height:1px; }
+  .upload:focus-within { outline:3px solid var(--riso); outline-offset:2px; }
+  .hint { font-size:13px; color:#4A463D; margin:8px 0 0; }
+  canvas { width:100%; aspect-ratio:1; border:2px solid var(--ink); border-radius:10px; image-rendering:pixelated; background:#fff; }
+  .truth { font-size:13px; margin:10px 0 4px; min-height:20px; }
+  .bars { list-style:none; margin:8px 0 0; padding:0; display:grid; gap:8px; }
+  .bar { display:grid; gap:3px; }
+  .bar span { font-size:14px; display:flex; justify-content:space-between; gap:8px; }
+  .bar i { display:block; height:10px; border:2px solid var(--ink); border-radius:999px; background:linear-gradient(90deg, var(--pitch) var(--p), #fff var(--p)); }
+  .bar:first-child i { background:linear-gradient(90deg, var(--riso) var(--p), #fff var(--p)); }
+  .status { font-size:13px; color:#4A463D; margin:10px 0 0; }
+  .ok { color:var(--pitch); font-weight:700; } .no { color:#B3261E; font-weight:700; }
+  footer { grid-column:1 / -1; font-size:12px; color:#4A463D; }
+  @media (max-width: 760px) { main { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="banner">Portfolio demo · runs fully in your browser · images are from the GTSRB test set, which the model never trained on</div>
+<main>
+  <header>
+    <h1>Traffic sign classifier</h1>
+    <p class="sub">A small CNN trained on GTSRB (43 German traffic sign classes). Pick a sign or upload a cropped photo of one.</p>
+  </header>
+  <section class="panel" aria-labelledby="pick">
+    <h2 id="pick">Test images (one per class)</h2>
+    <div class="grid" id="grid" role="group" aria-label="Sample signs"></div>
+    <label class="upload">Upload your own sign<input type="file" accept="image/*" id="file"></label>
+    <p class="hint">Works best on a photo cropped close around a single sign.</p>
+  </section>
+  <section class="panel" aria-labelledby="out" aria-live="polite">
+    <h2 id="out">What the model sees (48×48)</h2>
+    <canvas id="view" width="48" height="48" aria-label="The image as the model sees it"></canvas>
+    <p class="truth" id="truth"></p>
+    <ul class="bars" id="bars"></ul>
+    <p class="status" id="status">Loading the model…</p>
+  </section>
+  <footer>Dataset: J. Stallkamp, M. Schlipsing, J. Salmen, C. Igel, "The German Traffic Sign Recognition Benchmark", IJCNN 2011. Inference: ONNX Runtime Web.</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.min.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const view = $("view"), ctx = view.getContext("2d", { willReadFrequently: true });
+let session, classes = [];
+
+function softmax(a) { const m = Math.max(...a); const e = a.map((v) => Math.exp(v - m)); const s = e.reduce((x, y) => x + y); return e.map((v) => v / s); }
+
+async function classify(img, truth) {
+  // centre-crop to a square, then resize to 48x48 like the training crops
+  const s = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+  const sx = ((img.naturalWidth || img.width) - s) / 2, sy = ((img.naturalHeight || img.height) - s) / 2;
+  ctx.imageSmoothingQuality = "high";
+  ctx.clearRect(0, 0, 48, 48);
+  ctx.drawImage(img, sx, sy, s, s, 0, 0, 48, 48);
+  const px = ctx.getImageData(0, 0, 48, 48).data, x = new Float32Array(3 * 48 * 48);
+  for (let i = 0; i < 48 * 48; i++) for (let c = 0; c < 3; c++) x[c * 2304 + i] = px[i * 4 + c] / 255;
+  const t0 = performance.now();
+  const out = await session.run({ image: new ort.Tensor("float32", x, [1, 3, 48, 48]) });
+  const ms = performance.now() - t0;
+  const p = softmax(Array.from(out.logits.data));
+  const top = p.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, 3);
+  $("bars").innerHTML = top.map(([v, i]) =>
+    `<li class="bar"><span><b>${classes[i]}</b><em>${(v * 100).toFixed(1)}%</em></span><i style="--p:${(v * 100).toFixed(1)}%"></i></li>`).join("");
+  $("truth").innerHTML = truth === undefined ? "Your image" :
+    `True label: <b>${classes[truth]}</b> · ${top[0][1] === truth ? '<span class="ok">correct</span>' : '<span class="no">wrong</span>'}`;
+  $("status").textContent = `Inference took ${ms.toFixed(1)} ms in your browser.`;
+}
+
+async function init() {
+  try {
+    const [meta, s] = await Promise.all([
+      fetch("samples.json").then((r) => r.json()),
+      ort.InferenceSession.create("traffic_sign.onnx", { executionProviders: ["wasm"] }),
+    ]);
+    session = s; classes = meta.classes;
+    const grid = $("grid");
+    meta.samples.forEach((smp, n) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", `Classify: ${classes[smp.label]}`);
+      const im = new Image(); im.src = smp.src; im.alt = "";
+      b.append(im);
+      b.onclick = () => {
+        grid.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", "false"));
+        b.setAttribute("aria-pressed", "true");
+        (im.complete ? Promise.resolve() : new Promise((r) => (im.onload = r))).then(() => classify(im, smp.label));
+      };
+      grid.append(b);
+      if (n === 14) im.onload = () => b.click(); // start with the stop sign
+    });
+    $("status").textContent = "Model ready. Pick a sign.";
+  } catch (e) {
+    $("status").textContent = "The model could not load: " + e.message;
+  }
+}
+$("file").onchange = (e) => {
+  const f = e.target.files[0]; if (!f || !session) return;
+  const im = new Image(); im.onload = () => { classify(im); URL.revokeObjectURL(im.src); }; im.src = URL.createObjectURL(f);
+  $("grid").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", "false"));
+};
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "epochs_run": 40,
+  "epochs_max": 40,
+  "best_epoch": 36,
+  "best_val_loss": 0.42772,
+  "best_val_acc": 0.99732,
+  "train_minutes": 9.7,
+  "device": "mps",
+  "params": 293003,
+  "batch": 128,
+  "lr": 0.003
+}

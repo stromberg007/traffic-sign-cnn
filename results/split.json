@@ -1,0 +1,8 @@
+{
+  "train": 22530,
+  "val": 4110,
+  "test": 12630,
+  "train_tracks": 751,
+  "val_tracks": 137,
+  "classes": 43
+}

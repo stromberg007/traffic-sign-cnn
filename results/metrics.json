@@ -1,0 +1,78 @@
+{
+  "test_images": 12630,
+  "test_accuracy": 0.99438,
+  "test_errors": 71,
+  "macro_f1": 0.99113,
+  "top3_accuracy": 0.99834,
+  "cpu_ms_per_image": 0.65,
+  "checkpoint_epoch": 36,
+  "worst_classes": [
+    {
+      "id": 21,
+      "name": "Double bend",
+      "recall": 0.7222
+    },
+    {
+      "id": 22,
+      "name": "Bumpy road",
+      "recall": 0.9
+    },
+    {
+      "id": 40,
+      "name": "Roundabout",
+      "recall": 0.9778
+    },
+    {
+      "id": 37,
+      "name": "Go straight or left",
+      "recall": 0.9833
+    },
+    {
+      "id": 26,
+      "name": "Traffic signals",
+      "recall": 0.9833
+    }
+  ],
+  "top_confusions": [
+    {
+      "true": "Double bend",
+      "predicted": "Speed limit 50",
+      "count": 17
+    },
+    {
+      "true": "Bumpy road",
+      "predicted": "Road works",
+      "count": 12
+    },
+    {
+      "true": "Double bend",
+      "predicted": "Priority at next junction",
+      "count": 5
+    },
+    {
+      "true": "Ahead only",
+      "predicted": "Roundabout",
+      "count": 4
+    },
+    {
+      "true": "Double bend",
+      "predicted": "Priority road",
+      "count": 3
+    },
+    {
+      "true": "General caution",
+      "predicted": "Traffic signals",
+      "count": 3
+    },
+    {
+      "true": "Priority road",
+      "predicted": "No vehicles",
+      "count": 3
+    },
+    {
+      "true": "Speed limit 60",
+      "predicted": "Speed limit 80",
+      "count": 2
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "onnx_bytes": 1174759,
+  "max_abs_diff": 1.2278556823730469e-05,
+  "argmax_agreement": 1.0
+}
